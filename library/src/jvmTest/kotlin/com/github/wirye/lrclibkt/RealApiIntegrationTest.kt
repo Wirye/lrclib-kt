@@ -107,4 +107,11 @@ class RealApiIntegrationTest {
 
         println(result)
     }
+
+    @Test
+    fun `search list`() = runTest {
+        val result = client.search.searchList(trackName = "Serenade", artist = "natori")
+        println(">>> ${result.getOrNull()?.size} results, first: ${result.getOrNull()?.firstOrNull()}")
+        assertTrue(result.isSuccess)
+    }
 }

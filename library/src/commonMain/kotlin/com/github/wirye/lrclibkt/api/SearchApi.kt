@@ -63,4 +63,33 @@ class SearchApi(
             else -> throw LrclibException.ServerErrorException(result.status.value)
         }
     }
+
+    suspend fun searchList(
+        keyword: String? = null,
+        trackName: String? = null,
+        artist: String? = null,
+        album: String? = null,
+    ): Result<List<LrclibTrack>> = runCatching {
+        if (keyword.isNullOrBlank() && trackName.isNullOrBlank()) {
+            throw LrclibException.ValidationErrorException("нужен keyword или trackName")
+        }
+        LrclibRateLimiter.acquire()
+
+        val result = httpClient.get("https://lrclib.net/api/search") {
+            url {
+                if (!keyword.isNullOrBlank()) parameters.append("q", keyword)
+                if (!trackName.isNullOrBlank()) parameters.append("track_name", trackName)
+                if (!artist.isNullOrBlank()) parameters.append("artist_name", artist)
+                if (!album.isNullOrBlank()) parameters.append("album_name", album)
+            }
+        }
+
+        when (result.status) {
+            HttpStatusCode.OK -> result.body()
+
+            HttpStatusCode.BadRequest -> throw LrclibException.ValidationErrorException(result.body())
+
+            else -> throw LrclibException.ServerErrorException(result.status.value)
+        }
+    }
 }
